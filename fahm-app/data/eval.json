@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-17",
+  "trainedOn": 576,
+  "cutOff": 0.35,
+  "heldOut": 79,
+  "positives": 63,
+  "negatives": 16,
+  "results": [
+    {
+      "mode": "Rules only",
+      "recall": 0.095,
+      "precision": 1,
+      "noticed": 0.095,
+      "falseAlarms": "0/16",
+      "hit": 6,
+      "total": 63
+    },
+    {
+      "mode": "Model only",
+      "recall": 0.714,
+      "precision": 0.938,
+      "noticed": 0.746,
+      "falseAlarms": "1/16",
+      "hit": 45,
+      "total": 63
+    },
+    {
+      "mode": "Rules and model",
+      "recall": 0.714,
+      "precision": 0.938,
+      "noticed": 0.746,
+      "falseAlarms": "1/16",
+      "hit": 45,
+      "total": 63
+    }
+  ],
+  "second": {
+    "heldOut": 54,
+    "positives": 40,
+    "negatives": 14,
+    "results": [
+      {
+        "mode": "Rules only",
+        "recall": 0.175,
+        "precision": 1,
+        "noticed": 0.175,
+        "falseAlarms": "0/14",
+        "hit": 7,
+        "total": 40
+      },
+      {
+        "mode": "Model only",
+        "recall": 0.7,
+        "precision": 0.848,
+        "noticed": 0.75,
+        "falseAlarms": "3/14",
+        "hit": 28,
+        "total": 40
+      },
+      {
+        "mode": "Rules and model",
+        "recall": 0.7,
+        "precision": 0.848,
+        "noticed": 0.75,
+        "falseAlarms": "3/14",
+        "hit": 28,
+        "total": 40
+      }
+    ]
+  },
+  "rag": {
+    "passages": 65,
+    "questions": 20,
+    "top1": 12,
+    "top3": 16,
+    "offTopic": 10,
+    "stayedSilent": 10,
+    "development": {
+      "questions": 30,
+      "top1": 22,
+      "top3": 26,
+      "offTopic": 8,
+      "stayedSilent": 8
+    }
+  }
+}

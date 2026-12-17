@@ -1,0 +1,16 @@
+TENANCY CONTRACT A (FICTIONAL, FOR TESTING ONLY)
+
+1. The property is a studio flat in Jumeirah Village Circle, used for residential purposes only.
+2. The contract period is one year, from 1 March 2027 to 31 August 2027.
+3. The annual rent is AED 60,000, paid in four post-dated cheques of AED 15,000 each.
+4. The security deposit is AED 3,000 and is non-refundable.
+5. The tenant pays electricity, water and cooling charges.
+6. The tenant pays minor repairs up to AED 300 per visit.
+7. The tenant is responsible for all other maintenance and repairs, including AC and plumbing.
+8. The tenant shall not sublet the property without the landlord's written consent.
+9. The tenant shall vacate the property on the expiry date without further notice.
+10. A renewal fee of AED 750 is payable to the agent if the contract is renewed.
+11. A parking space is available at AED 400 per month, paid by the tenant.
+12. The landlord shall register this contract with Ejari within seven days.
+13. Disputes shall be referred to the Rental Disputes Centre.
+14. If Arabic and English differ, the Arabic text prevails.

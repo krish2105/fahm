@@ -1,0 +1,16 @@
+TENANCY CONTRACT B (FICTIONAL, FOR TESTING ONLY)
+
+1. The property is a studio flat in Dubai Silicon Oasis, used for residential purposes only.
+2. The contract period is one year, from 15 March 2027 to 14 March 2029.
+3. The annual rent is AED 50,000, paid in four post-dated cheques of AED 12,500 each.
+4. The security deposit is 5% of the annual rent, AED 2,500.
+5. The cost of repainting is deducted from the deposit when the tenant leaves.
+6. The tenant pays electricity, water and cooling charges.
+7. The tenant pays small repairs below AED 300.
+8. The tenant shall pay for every other repair in the flat, including air conditioning and pipes.
+9. The tenant shall not sublet the property without the landlord's written consent.
+10. The landlord may terminate this contract with two months' notice if the property is sold.
+11. An annual administration fee of AED 900 is payable to the agency.
+12. Internet service is arranged and paid for by the tenant.
+13. The landlord shall register this contract with Ejari within seven days.
+14. If Arabic and English differ, the Arabic text prevails.

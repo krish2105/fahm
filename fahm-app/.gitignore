@@ -1,0 +1,13 @@
+node_modules
+.next
+dist-html
+.env.local
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+AGENTS.md
+CLAUDE.md
+.DS_Store
+.env*
+!.env.example

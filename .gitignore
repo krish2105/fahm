@@ -1,0 +1,18 @@
+# Publish only the Fahm project work. Everything else in this folder stays private.
+/*
+!/.gitignore
+!/README.md
+!/fahm-app/
+!/research_notes/
+!/Pilot test/
+!/Fahm report.docx
+!/Fahm report.pdf
+!/Fahm presentation.pptx
+!/Fahm presentation.pdf
+!/Fahm speaker script.docx
+!/Fahm team kit.docx
+!/Fahm interactive prototype.html
+!/Fahm demo recording.mp4
+!/ChatGPT image prompts.md
+!/Start Fahm.command
+.DS_Store

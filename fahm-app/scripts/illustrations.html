@@ -1,0 +1,112 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#F4F7F9}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script></head><body><script type="module">
+// Draws Fahm's storyboard and persona pictures in the same soft 3D style as the app. Figures are plain toy shapes on purpose.
+import * as T from "three"; import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+const q = new URLSearchParams(location.search), name = q.get("scene"), W = +q.get("w") || 800, H = +q.get("h") || 800;
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.setPixelRatio(2); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; document.body.appendChild(r.domElement);
+const s = new T.Scene(); s.background = new T.Color("#F4F7F9");
+const cam = new T.PerspectiveCamera(30, W / H, 0.1, 100);
+s.add(new T.HemisphereLight(0xffffff, 0xd9e2e8, 1.25));
+const sun = new T.DirectionalLight(0xffffff, 2.1); sun.position.set(4, 9, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 7; sun.shadow.bias = -0.0004; Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 0.1, far: 40 }); s.add(sun);
+const C = { ink: "#0E2233", blue: "#00689D", sky: "#8FC1DB", yellow: "#FFDF3F", paper: "#FFFFFF", soft: "#DFE7EC", wall: "#FBFDFE", clay: "#EBDCCB", red: "#C8434A", amber: "#DC9A3C", green: "#4DA57A", wood: "#CDB08A", grey: "#A9B8C4", line: "#C4D0D9" };
+const mat = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: 0.78, ...o });
+const mesh = (g, c) => { const m = new T.Mesh(g, mat(c)); m.castShadow = m.receiveShadow = true; return m; };
+const box = (w, h, d, c, rad = 0.05) => mesh(new RoundedBoxGeometry(w, h, d, 4, Math.min(rad, w / 2.02, h / 2.02, d / 2.02)), c);
+const cyl = (rt, rb, h, c, n = 36) => mesh(new T.CylinderGeometry(rt, rb, h, n), c);
+const sph = (rad, c) => mesh(new T.SphereGeometry(rad, 32, 24), c);
+const put = (o, x = 0, y = 0, z = 0, p = s) => { o.position.set(x, y, z); p.add(o); return o; };
+const G = (x = 0, y = 0, z = 0, p = s) => put(new T.Group(), x, y, z, p);
+{ const f = new T.Mesh(new T.PlaneGeometry(80, 80), new T.ShadowMaterial({ opacity: 0.17 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; s.add(f); }
+function person(x, z, { body = C.blue, hair = C.ink, tall = 1, sit = false, lean = 0, scale = 1 } = {}) {
+  const g = G(x, 0, z); g.scale.setScalar(scale); const len = sit ? 0.34 : 0.78 * tall, rad = 0.31;
+  const b = put(mesh(new T.CapsuleGeometry(rad, len, 10, 28), body), 0, rad + len / 2, 0, g);
+  const top = rad * 2 + len; put(sph(0.235, C.clay), 0, top + 0.17, 0, g);
+  const h = mesh(new T.SphereGeometry(0.25, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), hair); put(h, 0, top + 0.185, -0.015, g); h.rotation.x = -0.25;
+  g.rotation.z = lean; g.userData.top = top; return g;
+}
+const hand = (x, y, z) => put(sph(0.085, C.clay), x, y, z);
+function sheet(w, h, { mark = -1, flags = [], rows = 7 } = {}) {
+  const g = new T.Group(); g.add(box(w, h, 0.025, C.paper, 0.012));
+  for (let i = 0; i < rows; i++) { const y = h / 2 - (h / (rows + 1)) * (i + 1), f = flags.find((k) => k[0] === i); const bw = w * (f ? 0.8 : [0.78, 0.6, 0.72, 0.5, 0.76, 0.66, 0.4, 0.7, 0.55][i % 9]);
+    const b = box(bw, h / (rows + 1) * (i === mark || f ? 0.62 : 0.26), 0.012, i === mark ? C.yellow : f ? f[1] : C.line, 0.004); b.castShadow = false; put(b, -w / 2 + w * 0.1 + bw / 2, y, 0.018, g); }
+  return g;
+}
+const flat = (o) => { o.rotation.x = -Math.PI / 2; return o; };
+function table(x, z, rad = 1.05) { const g = G(x, 0, z); put(cyl(rad, rad, 0.08, C.wood, 48), 0, 0.78, 0, g); put(cyl(0.09, 0.09, 0.74, C.wood), 0, 0.37, 0, g); put(cyl(0.42, 0.46, 0.05, C.wood), 0, 0.025, 0, g); return g; }
+const wall = (w = 9, h = 3.6, z = -1.8) => put(box(w, h, 0.12, C.wall, 0.02), 0, h / 2, z);
+function keys(x, y, z, c = C.grey) { const g = G(x, y, z); const t = mesh(new T.TorusGeometry(0.09, 0.028, 12, 28), c); g.add(t); put(box(0.26, 0.05, 0.05, c, 0.01), 0.2, 0, 0, g); put(box(0.05, 0.1, 0.05, c, 0.01), 0.3, -0.06, 0, g); return g; }
+const look = (px, py, pz, tx, ty, tz, fov = 30) => { cam.fov = fov; cam.position.set(px, py, pz); cam.lookAt(tx, ty, tz); cam.updateProjectionMatrix(); };
+
+const scenes = {
+  moment() {
+    wall(11, 3.8, -2.2); put(box(2.6, 1.7, 0.06, C.sky, 0.02), 2.6, 2.1, -2.12); put(box(0.06, 1.7, 0.08, C.paper, 0.01), 2.6, 2.1, -2.08); put(box(2.6, 0.06, 0.08, C.paper, 0.01), 2.6, 2.1, -2.08);
+    table(0, 0); person(-1.55, 0, { body: C.blue }); person(1.55, 0, { body: C.ink, hair: C.grey, tall: 1.06 });
+    const c = flat(sheet(0.72, 0.98, { mark: 2 })); put(c, -0.28, 0.835, 0.12); c.rotation.z = 0.22;
+    const c2 = flat(sheet(0.72, 0.98)); put(c2, -0.2, 0.825, 0.02); c2.rotation.z = 0.05;
+    const pen = cyl(0.028, 0.028, 0.5, C.ink); put(pen, 0.78, 1.02, 0.3); pen.rotation.z = 1.1; hand(0.98, 0.98, 0.3); hand(-0.92, 0.9, 0.32); hand(-0.95, 0.9, -0.1);
+    keys(0.25, 0.835, -0.35).rotation.x = -Math.PI / 2;
+    look(0, 2.5, 7.6, 0, 0.95, 0);
+  },
+  "persona-arrival"() {
+    wall(10, 3.8, -1.6); put(box(2.5, 1.8, 0.06, C.sky, 0.02), -1.6, 2.05, -1.52);
+    [[-2.5, 0.7], [-2.1, 1.1], [-1.65, 0.55], [-1.2, 1.3], [-0.8, 0.8]].forEach(([x, h]) => put(box(0.3, h, 0.05, "#BFD9E8", 0.01), x, 1.15 + h / 2, -1.47));
+    put(box(2.62, 0.08, 0.1, C.paper, 0.01), -1.6, 2.98, -1.48); put(box(2.62, 0.08, 0.1, C.paper, 0.01), -1.6, 1.12, -1.48);
+    person(-0.1, 0.4, { body: C.blue });
+    const sc = G(1.05, 0, 0.5); put(box(0.62, 0.86, 0.32, C.yellow, 0.07), 0, 0.5, 0, sc); put(box(0.05, 0.34, 0.05, C.ink, 0.01), -0.14, 1.08, 0, sc); put(box(0.05, 0.34, 0.05, C.ink, 0.01), 0.14, 1.08, 0, sc); put(box(0.36, 0.05, 0.06, C.ink, 0.01), 0, 1.26, 0, sc); [-0.2, 0.2].forEach((x) => put(sph(0.06, C.ink), x, 0.06, 0.1, sc));
+    put(box(0.16, 0.3, 0.03, C.ink, 0.02), 0.1, 1.12, 0.78).rotation.x = -0.5; hand(0.1, 1.0, 0.74); hand(-0.48, 0.78, 0.6); keys(-0.5, 0.62, 0.62).rotation.z = -1.3;
+    look(0.1, 1.9, 6.3, -0.1, 1.25, 0);
+  },
+  "persona-room"() {
+    wall(11, 3.8, -1.9);
+    const bed = (x, z, blanket) => { const g = G(x, 0, z); put(box(1.05, 0.3, 2.0, C.wood, 0.04), 0, 0.2, 0, g); put(box(1.0, 0.18, 1.95, C.paper, 0.06), 0, 0.44, 0, g); put(box(0.7, 0.12, 0.42, C.soft, 0.05), 0, 0.58, -0.68, g); put(box(1.04, 0.1, 1.15, blanket, 0.04), 0, 0.56, 0.38, g); };
+    bed(0.5, -0.6, C.yellow); bed(2.0, -0.6, C.sky);
+    put(box(0.14, 2.6, 0.14, C.wood, 0.02), -1.25, 1.3, 1.0); put(box(0.14, 2.6, 0.14, C.wood, 0.02), -2.75, 1.3, 1.0); put(box(1.64, 0.14, 0.14, C.wood, 0.02), -2.0, 2.63, 1.0);
+    person(-2.0, 1.15, { body: C.blue, hair: C.ink, tall: 0.96 });
+    put(box(0.3, 0.38, 0.03, C.paper, 0.01), -1.72, 1.02, 1.5).rotation.y = -0.4; hand(-1.72, 0.9, 1.52);
+    [[-0.95, 1.5, C.ink], [-0.6, 1.62, C.red], [-0.25, 1.48, C.green], [-0.8, 1.95, C.grey]].forEach(([x, z, c]) => { put(box(0.11, 0.09, 0.26, c, 0.04), x, 0.045, z); put(box(0.11, 0.09, 0.26, c, 0.04), x + 0.14, 0.045, z + 0.03); });
+    look(-0.1, 2.6, 8.0, -0.2, 0.95, 0);
+  },
+  "persona-change"() {
+    wall(10, 3.8, -1.5);
+    const cal = G(1.5, 2.15, -1.42); put(box(1.3, 1.25, 0.04, C.paper, 0.02), 0, 0, 0, cal); put(box(1.3, 0.2, 0.05, C.blue, 0.02), 0, 0.53, 0.005, cal);
+    for (let i = 0; i < 20; i++) put(box(0.19, 0.17, 0.02, i === 12 ? C.yellow : C.soft, 0.01), -0.48 + (i % 5) * 0.24, 0.28 - Math.floor(i / 5) * 0.22, 0.03, cal);
+    person(-0.7, 0.2, { body: C.blue, sit: true });
+    const sh = sheet(0.46, 0.6, { rows: 6 }); put(sh, -0.62, 0.5, 0.78); sh.rotation.set(-0.95, 0.25, 0); hand(-0.9, 0.5, 0.68); hand(-0.36, 0.5, 0.72);
+    const bx = G(0.95, 0, 0.5); put(box(1.0, 0.66, 0.8, C.wood, 0.02), 0, 0.33, 0, bx); const f1 = put(box(0.5, 0.03, 0.8, C.wood, 0.01), -0.68, 0.76, 0, bx); f1.rotation.z = 0.7; const f2 = put(box(0.5, 0.03, 0.8, C.wood, 0.01), 0.68, 0.76, 0, bx); f2.rotation.z = -0.7; put(box(0.5, 0.36, 0.34, C.sky, 0.04), -0.12, 0.72, 0, bx); put(box(0.26, 0.5, 0.26, C.soft, 0.04), 0.26, 0.76, 0.1, bx);
+    look(0.3, 1.9, 6.6, 0.3, 1.1, 0);
+  },
+  "story-1"() {
+    put(box(3.2, 3.5, 0.14, C.wall, 0.02), -2.75, 1.75, -0.6); put(box(3.6, 3.5, 0.14, C.wall, 0.02), 2.25, 1.75, -0.6); put(box(1.6, 0.95, 0.14, C.wall, 0.02), -0.35, 3.03, -0.6);
+    const door = put(box(1.5, 2.5, 0.07, C.wood, 0.02), -1.0, 1.25, -1.2); door.rotation.y = 1.15; { const glow = new T.Mesh(new T.PlaneGeometry(1.5, 2.56), new T.MeshBasicMaterial({ color: "#FFF8D6" })); put(glow, -0.35, 1.28, -0.66); }
+    person(0.85, 0.5, { body: C.ink, hair: C.grey, tall: 1.05 }); const arm = put(mesh(new T.CapsuleGeometry(0.085, 0.55, 6, 16), C.ink), 0.4, 1.12, 0.55); arm.rotation.z = 1.35; hand(0.03, 1.2, 0.55);
+    put(box(0.14, 0.2, 0.03, C.yellow, 0.02), 1.22, 0.86, 0.86); put(mesh(new T.TorusGeometry(0.05, 0.015, 8, 20), C.grey), 1.22, 1.0, 0.86); hand(1.22, 1.04, 0.84);
+    person(-0.2, 2.1, { body: C.blue }); person(2.2, 1.9, { body: C.sky, hair: "#5d7f95", scale: 0.95 }); person(2.95, 1.4, { body: C.grey, hair: C.ink, scale: 0.95 });
+    look(1.2, 2.5, 10.4, 1.0, 1.25, 0, 28);
+  },
+  "story-2"() {
+    const ph = G(0, 0, -0.5); ph.rotation.x = -0.28; put(box(1.55, 2.9, 0.16, C.ink, 0.14), 0, 1.55, 0, ph); put(box(1.36, 2.62, 0.02, C.paper, 0.06), 0, 1.55, 0.085, ph);
+    for (let i = 0; i < 5; i++) put(box([1.0, 0.8, 0.95, 0.7, 0.9][i], 0.07, 0.01, C.line, 0.004), -0.18 + [0.5, 0.4, 0.475, 0.35, 0.45][i] - 0.5 + 0.18, 2.55 - i * 0.24, 0.1, ph);
+    const pts = [[0.42, 0.2, -0.95], [0.12, 0.62, -1.3], [0.03, 1.02, -1.5], [0.02, 1.42, -1.57], [0.02, 1.84, -1.57], [0.02, 2.26, -1.57]];
+    pts.forEach(([y, z, rx], i) => { const seg = sheet(1.2, 0.43, { rows: 2, mark: i === 5 ? 0 : -1 }); put(seg, 0.05, y, z); seg.rotation.x = rx; if (i === 5) seg.children[0].material = mat("#FFF3B0"); });
+    look(3.0, 3.4, 9.2, 0.05, 1.35, 0.5, 28);
+  },
+  "story-3"() {
+    const pg = G(0, 0, 0); put(box(3.3, 4.3, 0.1, C.paper, 0.03), 0, 2.2, 0, pg);
+    const rows = [0.94, 0.7, 0, 0.9, 0.6, 0, 0.85, 0.75, 0, 0.8, 0.5];
+    rows.forEach((w, i) => { const y = 4.0 - i * 0.34; if (w) put(box(w * 2.8, 0.09, 0.02, C.line, 0.005), -1.4 + (w * 2.8) / 2, y, 0.06, pg); });
+    [[2, C.red, 0.52], [5, C.amber, 0.4], [8, C.green, 0.28]].forEach(([i, c, z]) => { const b = put(box(2.95, 0.3, 0.16, c, 0.05), 0, 4.0 - i * 0.34, z, pg); [0.8, 0.5].forEach((w, k) => put(box(w * 2.4, 0.05, 0.02, "#FFFFFF", 0.004), -1.25 + (w * 2.4) / 2, 4.0 - i * 0.34 + 0.06 - k * 0.12, z + 0.09, pg)); });
+    const hl = G(2.15, 0, 0.55); hl.rotation.z = 0.2; put(cyl(0.2, 0.19, 1.9, C.yellow), 0, 1.35, 0, hl); put(cyl(0.18, 0.2, 0.14, C.ink), 0, 2.37, 0, hl); put(cyl(0.11, 0.18, 0.3, C.ink), 0, 0.26, 0, hl); put(cyl(0.06, 0.1, 0.16, "#F3C600"), 0, 0.08, 0, hl);
+    person(-0.6, 1.7, { body: C.blue, scale: 0.92 });
+    look(3.0, 2.6, 10.8, 0.3, 2.05, 0, 27);
+  },
+  "story-4"() {
+    table(0, 0.2, 1.0);
+    person(-0.72, -0.45, { body: C.blue, lean: -0.12 }); person(0.72, -0.45, { body: C.ink, hair: C.grey, lean: 0.12, tall: 1.04 });
+    const c = flat(sheet(0.74, 1.0, { flags: [[2, C.red]] })); put(c, 0, 0.835, 0.3); hand(-0.38, 0.88, 0.2); hand(0.38, 0.88, 0.2); hand(0.2, 0.9, 0.5);
+    const bubble = (x, col, dir) => { const g = G(x, 2.75, -0.5); put(box(1.15, 0.72, 0.12, col, 0.26), 0, 0, 0, g); const t = put(mesh(new T.ConeGeometry(0.13, 0.3, 4), col), dir * 0.25, -0.44, 0, g); t.rotation.z = Math.PI + dir * 0.35; [-0.28, 0, 0.28].forEach((dx) => put(sph(0.06, "#FFFFFF"), dx, 0, 0.07, g)); g.traverse((o) => (o.castShadow = false)); };
+    bubble(-1.15, C.sky, 1); bubble(1.15, C.yellow, -1);
+    look(0, 2.4, 7.6, 0, 1.55, 0, 28);
+  },
+};
+scenes[name](); r.render(s, cam); document.title = "ready";
+</script></body></html>
